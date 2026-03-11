@@ -14,7 +14,7 @@ export class Task {
     @Prop({ required: true, minlength: 1, maxlength: 100 })
     name: string;
 
-    @Prop({ maxlength: 500, default: null })
+    @Prop({ type: String, maxlength: 500, default: null })
     description: string | null;
 
     @Prop({ type: String, enum: Frequency, default: Frequency.DAILY })

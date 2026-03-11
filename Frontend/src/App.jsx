@@ -1,100 +1,85 @@
 /**
- * Main App Component with Routing
+ * Main App — routing and layout
  */
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, Outlet } from 'react-router-dom';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
+import Sidebar from './components/Sidebar';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import Dashboard from './pages/Dashboard';
-import Reviews from './pages/Reviews';
+import Profile from './pages/Profile';
 import './index.css';
 
-// Protected route wrapper
+/* ─── Route guards ──────────────────────────────────────────────── */
+
 function ProtectedRoute({ children }) {
-  const { isAuthenticated, loading } = useAuth();
+    const { isAuthenticated, loading } = useAuth();
 
-  if (loading) {
-    return (
-      <div className="page flex items-center justify-center">
-        <div className="spinner"></div>
-      </div>
-    );
-  }
+    if (loading) {
+        return (
+            <div className="page flex items-center justify-center">
+                <div className="spinner"></div>
+            </div>
+        );
+    }
 
-  if (!isAuthenticated) {
-    return <Navigate to="/login" replace />;
-  }
-
-  return children;
+    return isAuthenticated ? (children || <Outlet />) : <Navigate to="/login" replace />;
 }
 
-// Public route wrapper (redirects to dashboard if logged in)
 function PublicRoute({ children }) {
-  const { isAuthenticated, loading } = useAuth();
+    const { isAuthenticated, loading } = useAuth();
 
-  if (loading) {
-    return (
-      <div className="page flex items-center justify-center">
-        <div className="spinner"></div>
-      </div>
-    );
-  }
+    if (loading) {
+        return (
+            <div className="page flex items-center justify-center">
+                <div className="spinner"></div>
+            </div>
+        );
+    }
 
-  if (isAuthenticated) {
-    return <Navigate to="/" replace />;
-  }
-
-  return children;
+    return isAuthenticated ? <Navigate to="/" replace /> : children;
 }
+
+/* ─── Authenticated layout with sidebar ─────────────────────────── */
+
+function AppLayout() {
+    return (
+        <div className="app-layout">
+            <Sidebar />
+            <main className="app-main">
+                <Outlet />
+            </main>
+        </div>
+    );
+}
+
+/* ─── Routes ────────────────────────────────────────────────────── */
 
 function AppRoutes() {
-  return (
-    <Routes>
-      <Route
-        path="/login"
-        element={
-          <PublicRoute>
-            <Login />
-          </PublicRoute>
-        }
-      />
-      <Route
-        path="/register"
-        element={
-          <PublicRoute>
-            <Register />
-          </PublicRoute>
-        }
-      />
-      <Route
-        path="/"
-        element={
-          <ProtectedRoute>
-            <Dashboard />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/reviews"
-        element={
-          <ProtectedRoute>
-            <Reviews />
-          </ProtectedRoute>
-        }
-      />
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
-  );
+    return (
+        <Routes>
+            <Route path="/login" element={<PublicRoute><Login /></PublicRoute>} />
+            <Route path="/register" element={<PublicRoute><Register /></PublicRoute>} />
+
+            {/* Protected routes share the sidebar layout */}
+            <Route element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>
+                <Route path="/" element={<Dashboard />} />
+                <Route path="/profile" element={<Profile />} />
+            </Route>
+
+            <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+    );
 }
 
 function App() {
-  return (
-    <BrowserRouter>
-      <AuthProvider>
-        <AppRoutes />
-      </AuthProvider>
-    </BrowserRouter>
-  );
+    return (
+        <BrowserRouter>
+            <AuthProvider>
+                <AppRoutes />
+            </AuthProvider>
+        </BrowserRouter>
+    );
 }
 
 export default App;

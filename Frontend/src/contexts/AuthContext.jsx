@@ -1,5 +1,8 @@
 /**
- * Authentication Context for managing user state
+ * Authentication Context — manages user state across the app.
+ *
+ * Register flow: register → login (backend register doesn't return a token)
+ * Login flow:    login → getMe
  */
 import { createContext, useContext, useState, useEffect } from 'react';
 import api from '../services/api';
@@ -29,20 +32,25 @@ export function AuthProvider({ children }) {
     };
 
     const login = async (email, password) => {
-        await api.login(email, password);
-        const userData = await api.getMe();
-        setUser(userData);
+        const data = await api.login(email, password);
+        // api.login already stores the token
+        setUser(data.user);
     };
 
-    const register = async (email, password, name) => {
-        await api.register(email, password, name);
-        const userData = await api.getMe();
-        setUser(userData);
+    const register = async (name, email, password) => {
+        // Register creates the user but does NOT return a token
+        await api.register(name, email, password);
+        // Auto-login after successful registration
+        await login(email, password);
     };
 
     const logout = () => {
         api.logout();
         setUser(null);
+    };
+
+    const updateUser = (updatedUser) => {
+        setUser(updatedUser);
     };
 
     const value = {
@@ -51,6 +59,7 @@ export function AuthProvider({ children }) {
         login,
         register,
         logout,
+        updateUser,
         isAuthenticated: !!user,
     };
 

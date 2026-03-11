@@ -1,5 +1,5 @@
 /**
- * Register Page Component
+ * Register Page
  */
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -33,7 +33,7 @@ function Register() {
         setLoading(true);
 
         try {
-            await register(email, password, name);
+            await register(name, email, password);
             navigate('/');
         } catch (err) {
             setError(err.message || 'Failed to create account');
@@ -47,12 +47,12 @@ function Register() {
             <div className="app-bg"></div>
             <div className="auth-container animate-fade">
                 <div className="auth-header">
-                    <div className="auth-logo">🎯</div>
+                    <div className="auth-logo">⚡</div>
                     <h1>Get Started</h1>
-                    <p className="text-secondary">Create your account and start building habits</p>
+                    <p className="text-secondary">Create your account and start managing tasks</p>
                 </div>
 
-                <form onSubmit={handleSubmit} className="auth-form">
+                <form onSubmit={handleSubmit} className="auth-form" id="register-form">
                     {error && <div className="auth-error">{error}</div>}
 
                     <div className="form-group">
@@ -64,6 +64,7 @@ function Register() {
                             onChange={(e) => setName(e.target.value)}
                             placeholder="Your name"
                             required
+                            id="input-register-name"
                         />
                     </div>
 
@@ -76,6 +77,7 @@ function Register() {
                             onChange={(e) => setEmail(e.target.value)}
                             placeholder="you@example.com"
                             required
+                            id="input-register-email"
                         />
                     </div>
 
@@ -88,6 +90,7 @@ function Register() {
                             onChange={(e) => setPassword(e.target.value)}
                             placeholder="••••••••"
                             required
+                            id="input-register-password"
                         />
                     </div>
 
@@ -100,10 +103,11 @@ function Register() {
                             onChange={(e) => setConfirmPassword(e.target.value)}
                             placeholder="••••••••"
                             required
+                            id="input-register-confirm"
                         />
                     </div>
 
-                    <button type="submit" className="btn btn-primary btn-lg" disabled={loading} style={{ width: '100%' }}>
+                    <button type="submit" className="btn btn-primary btn-lg" disabled={loading} style={{ width: '100%' }} id="btn-register">
                         {loading ? <span className="spinner"></span> : 'Create Account'}
                     </button>
                 </form>

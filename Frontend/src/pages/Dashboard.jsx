@@ -1,188 +1,210 @@
 /**
- * Dashboard Page - Main habit tracking view
+ * Dashboard Page — Task management view
  */
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import api from '../services/api';
-import HabitCard from '../components/HabitCard';
-import HabitModal from '../components/HabitModal';
+import TaskCard from '../components/TaskCard';
+import TaskModal from '../components/TaskModal';
 import './Dashboard.css';
 
+const FILTER_TABS = ['all', 'active', 'inactive'];
+
 function Dashboard() {
-    const { user, logout } = useAuth();
-    const [habits, setHabits] = useState([]);
+    const { user } = useAuth();
+    const [tasks, setTasks] = useState([]);
     const [loading, setLoading] = useState(true);
     const [showModal, setShowModal] = useState(false);
-    const [editingHabit, setEditingHabit] = useState(null);
+    const [editingTask, setEditingTask] = useState(null);
+    const [filter, setFilter] = useState('all');
+    const [searchQuery, setSearchQuery] = useState('');
 
     useEffect(() => {
-        loadHabits();
+        loadTasks();
     }, []);
 
-    const loadHabits = async () => {
+    const loadTasks = async () => {
         try {
-            const data = await api.getHabits();
-            setHabits(data);
+            const data = await api.getTasks();
+            setTasks(Array.isArray(data) ? data : []);
         } catch (error) {
-            console.error('Failed to load habits:', error);
+            console.error('Failed to load tasks:', error);
         } finally {
             setLoading(false);
         }
     };
 
-    const handleCreateHabit = async (habitData) => {
+    const handleCreateTask = async (taskData) => {
+        const newTask = await api.createTask(taskData);
+        setTasks([...tasks, newTask]);
+        setShowModal(false);
+    };
+
+    const handleUpdateTask = async (id, taskData) => {
+        const updated = await api.updateTask(id, taskData);
+        setTasks(tasks.map(t => t._id === id ? { ...t, ...updated } : t));
+        setEditingTask(null);
+        setShowModal(false);
+    };
+
+    const handleDeleteTask = async (id) => {
+        if (!window.confirm('Are you sure you want to delete this task?')) return;
         try {
-            const newHabit = await api.createHabit(habitData);
-            setHabits([...habits, newHabit]);
-            setShowModal(false);
+            await api.deleteTask(id);
+            setTasks(tasks.filter(t => t._id !== id));
         } catch (error) {
-            console.error('Failed to create habit:', error);
+            console.error('Failed to delete task:', error);
         }
     };
 
-    const handleUpdateHabit = async (id, habitData) => {
-        try {
-            const updated = await api.updateHabit(id, habitData);
-            setHabits(habits.map(h => h._id === id ? { ...h, ...updated } : h));
-            setEditingHabit(null);
-            setShowModal(false);
-        } catch (error) {
-            console.error('Failed to update habit:', error);
-        }
-    };
-
-    const handleDeleteHabit = async (id) => {
-        if (!window.confirm('Are you sure you want to delete this habit?')) return;
-        try {
-            await api.deleteHabit(id);
-            setHabits(habits.filter(h => h._id !== id));
-        } catch (error) {
-            console.error('Failed to delete habit:', error);
-        }
-    };
-
-    const handleLogHabit = async (habitId) => {
-        try {
-            await api.logHabit(habitId, { completed: true });
-            await loadHabits(); // Reload to get updated stats
-        } catch (error) {
-            console.error('Failed to log habit:', error);
-        }
-    };
-
-    const openEditModal = (habit) => {
-        setEditingHabit(habit);
+    const openEditModal = (task) => {
+        setEditingTask(task);
         setShowModal(true);
     };
 
     const closeModal = () => {
         setShowModal(false);
-        setEditingHabit(null);
+        setEditingTask(null);
     };
+
+    // ─── Derived state ──────────────────────────────────────────────
+
+    const filteredTasks = tasks.filter(task => {
+        // Text search
+        if (searchQuery) {
+            const q = searchQuery.toLowerCase();
+            if (!task.name.toLowerCase().includes(q) &&
+                !(task.description || '').toLowerCase().includes(q)) {
+                return false;
+            }
+        }
+        // Tab filter
+        if (filter === 'active') return task.is_active !== false;
+        if (filter === 'inactive') return task.is_active === false;
+        return true;
+    });
+
+    const totalTasks = tasks.length;
+    const avgCompletionRate = tasks.length > 0
+        ? Math.round(tasks.reduce((s, t) => s + (t.completion_rate ?? 0), 0) / tasks.length)
+        : 0;
+    const totalCompletions = tasks.reduce((s, t) => s + (t.total_completions ?? 0), 0);
 
     const today = new Date().toLocaleDateString('en-US', {
         weekday: 'long',
         month: 'long',
-        day: 'numeric'
+        day: 'numeric',
     });
-
-    const completedToday = habits.filter(h => {
-        if (!h.last_completed) return false;
-        const lastDate = new Date(h.last_completed).toDateString();
-        return lastDate === new Date().toDateString();
-    }).length;
 
     return (
         <div className="dashboard">
             <div className="app-bg"></div>
 
-            <header className="dashboard-header">
-                <div className="container flex justify-between items-center">
-                    <div className="header-left">
-                        <span className="logo">🎯</span>
-                        <span className="app-title">Habit Tracker</span>
-                    </div>
-                    <nav className="header-nav">
-                        <Link to="/reviews" className="nav-link">Weekly Reviews</Link>
-                        <div className="header-user">
-                            <span className="user-greeting">Hi, {user?.name?.split(' ')[0] || 'User'}</span>
-                            <button onClick={logout} className="btn btn-ghost">Logout</button>
-                        </div>
-                    </nav>
+            {/* Hero */}
+            <section className="dashboard-hero animate-fade">
+                <div className="hero-content">
+                    <h1>Good to see you, {user?.name?.split(' ')[0] || 'there'}! 👋</h1>
+                    <p className="text-secondary">{today}</p>
                 </div>
-            </header>
-
-            <main className="dashboard-main container">
-                <section className="dashboard-hero animate-fade">
-                    <div className="hero-content">
-                        <h1>Good to see you! 👋</h1>
-                        <p className="text-secondary">{today}</p>
+                <div className="hero-stats">
+                    <div className="stat-card">
+                        <span className="stat-value">{totalTasks}</span>
+                        <span className="stat-label">Total Tasks</span>
                     </div>
-                    <div className="hero-stats">
-                        <div className="stat-card">
-                            <span className="stat-value">{habits.length}</span>
-                            <span className="stat-label">Active Habits</span>
-                        </div>
-                        <div className="stat-card">
-                            <span className="stat-value">{completedToday}</span>
-                            <span className="stat-label">Completed Today</span>
-                        </div>
+                    <div className="stat-card">
+                        <span className="stat-value">{avgCompletionRate}%</span>
+                        <span className="stat-label">Avg. Rate</span>
                     </div>
-                </section>
-
-                <section className="habits-section">
-                    <div className="section-header">
-                        <h2>Your Habits</h2>
-                        <button
-                            className="btn btn-primary"
-                            onClick={() => setShowModal(true)}
-                        >
-                            + New Habit
-                        </button>
+                    <div className="stat-card">
+                        <span className="stat-value">{totalCompletions}</span>
+                        <span className="stat-label">Completions</span>
                     </div>
+                </div>
+            </section>
 
-                    {loading ? (
-                        <div className="loading-container">
-                            <div className="spinner"></div>
-                        </div>
-                    ) : habits.length === 0 ? (
-                        <div className="empty-state card animate-fade">
-                            <div className="empty-icon">🌱</div>
-                            <h3>Start Your Journey</h3>
-                            <p className="text-secondary">
-                                Create your first habit and begin building positive routines
-                            </p>
+            {/* Toolbar */}
+            <section className="dashboard-toolbar">
+                <div className="toolbar-left">
+                    <div className="filter-tabs">
+                        {FILTER_TABS.map(tab => (
+                            <button
+                                key={tab}
+                                className={`filter-tab ${filter === tab ? 'active' : ''}`}
+                                onClick={() => setFilter(tab)}
+                                id={`filter-${tab}`}
+                            >
+                                {tab.charAt(0).toUpperCase() + tab.slice(1)}
+                            </button>
+                        ))}
+                    </div>
+                    <div className="search-box">
+                        <span className="search-icon">🔍</span>
+                        <input
+                            type="text"
+                            placeholder="Search tasks…"
+                            className="search-input"
+                            value={searchQuery}
+                            onChange={e => setSearchQuery(e.target.value)}
+                            id="input-search"
+                        />
+                    </div>
+                </div>
+                <button
+                    className="btn btn-primary"
+                    onClick={() => setShowModal(true)}
+                    id="btn-new-task"
+                >
+                    + New Task
+                </button>
+            </section>
+
+            {/* Tasks grid */}
+            <section className="tasks-section">
+                {loading ? (
+                    <div className="loading-container">
+                        <div className="spinner"></div>
+                    </div>
+                ) : filteredTasks.length === 0 ? (
+                    <div className="empty-state card animate-fade">
+                        <div className="empty-icon">🚀</div>
+                        <h3>{searchQuery ? 'No matching tasks' : 'No Tasks Yet'}</h3>
+                        <p className="text-secondary">
+                            {searchQuery
+                                ? 'Try a different search term'
+                                : 'Create your first task and start getting things done'}
+                        </p>
+                        {!searchQuery && (
                             <button
                                 className="btn btn-primary"
                                 onClick={() => setShowModal(true)}
+                                id="btn-empty-create"
                             >
-                                Create First Habit
+                                Create First Task
                             </button>
-                        </div>
-                    ) : (
-                        <div className="habits-grid">
-                            {habits.map((habit, index) => (
-                                <HabitCard
-                                    key={habit._id}
-                                    habit={habit}
-                                    onLog={() => handleLogHabit(habit._id)}
-                                    onEdit={() => openEditModal(habit)}
-                                    onDelete={() => handleDeleteHabit(habit._id)}
-                                    style={{ animationDelay: `${index * 0.1}s` }}
-                                />
-                            ))}
-                        </div>
-                    )}
-                </section>
-            </main>
+                        )}
+                    </div>
+                ) : (
+                    <div className="tasks-grid">
+                        {filteredTasks.map((task, index) => (
+                            <TaskCard
+                                key={task._id}
+                                task={task}
+                                onEdit={() => openEditModal(task)}
+                                onDelete={() => handleDeleteTask(task._id)}
+                                style={{ animationDelay: `${index * 0.06}s` }}
+                            />
+                        ))}
+                    </div>
+                )}
+            </section>
 
+            {/* Modal */}
             {showModal && (
-                <HabitModal
-                    habit={editingHabit}
-                    onSave={editingHabit
-                        ? (data) => handleUpdateHabit(editingHabit._id, data)
-                        : handleCreateHabit
+                <TaskModal
+                    task={editingTask}
+                    onSave={editingTask
+                        ? (data) => handleUpdateTask(editingTask._id, data)
+                        : handleCreateTask
                     }
                     onClose={closeModal}
                 />

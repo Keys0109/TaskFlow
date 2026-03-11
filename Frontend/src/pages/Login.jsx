@@ -1,5 +1,5 @@
 /**
- * Login Page Component
+ * Login Page
  */
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -34,12 +34,12 @@ function Login() {
             <div className="app-bg"></div>
             <div className="auth-container animate-fade">
                 <div className="auth-header">
-                    <div className="auth-logo">🎯</div>
+                    <div className="auth-logo">⚡</div>
                     <h1>Welcome Back</h1>
-                    <p className="text-secondary">Sign in to continue tracking your habits</p>
+                    <p className="text-secondary">Sign in to manage your tasks</p>
                 </div>
 
-                <form onSubmit={handleSubmit} className="auth-form">
+                <form onSubmit={handleSubmit} className="auth-form" id="login-form">
                     {error && <div className="auth-error">{error}</div>}
 
                     <div className="form-group">
@@ -51,6 +51,7 @@ function Login() {
                             onChange={(e) => setEmail(e.target.value)}
                             placeholder="you@example.com"
                             required
+                            id="input-login-email"
                         />
                     </div>
 
@@ -63,10 +64,11 @@ function Login() {
                             onChange={(e) => setPassword(e.target.value)}
                             placeholder="••••••••"
                             required
+                            id="input-login-password"
                         />
                     </div>
 
-                    <button type="submit" className="btn btn-primary btn-lg" disabled={loading} style={{ width: '100%' }}>
+                    <button type="submit" className="btn btn-primary btn-lg" disabled={loading} style={{ width: '100%' }} id="btn-login">
                         {loading ? <span className="spinner"></span> : 'Sign In'}
                     </button>
                 </form>

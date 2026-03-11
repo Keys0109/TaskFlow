@@ -1,13 +1,21 @@
 /**
- * API service for communicating with the backend
+ * API service for communicating with the NestJS Task Manager backend.
+ *
+ * Backend wraps all successful responses in:
+ *   { success: true, data: <payload>, timestamp: "..." }
+ *
+ * Error responses follow:
+ *   { success: false, statusCode, message, path, timestamp }
  */
 
-const API_BASE_URL = 'http://localhost:8000/api';
+const API_BASE_URL = '/api';
 
 class ApiService {
     constructor() {
         this.baseUrl = API_BASE_URL;
     }
+
+    // ─── Token helpers ──────────────────────────────────────────────
 
     getToken() {
         return localStorage.getItem('token');
@@ -20,6 +28,8 @@ class ApiService {
     removeToken() {
         localStorage.removeItem('token');
     }
+
+    // ─── Core request method ────────────────────────────────────────
 
     async request(endpoint, options = {}) {
         const url = `${this.baseUrl}${endpoint}`;
@@ -39,40 +49,54 @@ class ApiService {
             headers,
         });
 
+        // 401 — force logout
         if (response.status === 401) {
             this.removeToken();
             window.location.href = '/login';
             throw new Error('Unauthorized');
         }
 
-        if (!response.ok) {
-            const error = await response.json().catch(() => ({ detail: 'An error occurred' }));
-            throw new Error(error.detail || 'An error occurred');
-        }
-
+        // 204 — no content (delete)
         if (response.status === 204) {
             return null;
         }
 
-        return response.json();
+        const body = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+            // Backend error format: { success: false, message: "..." }
+            const msg = Array.isArray(body.message)
+                ? body.message.join(', ')
+                : body.message || 'An error occurred';
+            throw new Error(msg);
+        }
+
+        // Unwrap the { success, data } envelope
+        return body.data !== undefined ? body.data : body;
     }
 
-    // Auth endpoints
-    async register(email, password, name) {
-        const data = await this.request('/auth/register', {
+    // ─── Auth ───────────────────────────────────────────────────────
+
+    /**
+     * Register a new user. Backend returns user object only (no token),
+     * so the caller must login separately after registration.
+     */
+    async register(name, email, password) {
+        return this.request('/auth/register', {
             method: 'POST',
-            body: JSON.stringify({ email, password, name }),
+            body: JSON.stringify({ name, email, password }),
         });
-        this.setToken(data.access_token);
-        return data;
     }
 
+    /**
+     * Login. Backend returns { accessToken, user }.
+     */
     async login(email, password) {
         const data = await this.request('/auth/login', {
             method: 'POST',
             body: JSON.stringify({ email, password }),
         });
-        this.setToken(data.access_token);
+        this.setToken(data.accessToken);
         return data;
     }
 
@@ -84,57 +108,47 @@ class ApiService {
         this.removeToken();
     }
 
-    // Habit endpoints
-    async getHabits() {
-        return this.request('/habits');
+    // ─── Tasks ──────────────────────────────────────────────────────
+
+    async getTasks() {
+        return this.request('/tasks');
     }
 
-    async createHabit(habit) {
-        return this.request('/habits/', {
+    async getTask(id) {
+        return this.request(`/tasks/${id}`);
+    }
+
+    async createTask(task) {
+        return this.request('/tasks', {
             method: 'POST',
-            body: JSON.stringify(habit),
+            body: JSON.stringify(task),
         });
     }
 
-    async updateHabit(id, habit) {
-        return this.request(`/habits/${id}`, {
+    async updateTask(id, task) {
+        return this.request(`/tasks/${id}`, {
             method: 'PUT',
-            body: JSON.stringify(habit),
+            body: JSON.stringify(task),
         });
     }
 
-    async deleteHabit(id) {
-        return this.request(`/habits/${id}`, {
+    async deleteTask(id) {
+        return this.request(`/tasks/${id}`, {
             method: 'DELETE',
         });
     }
 
-    // Habit log endpoints
-    async logHabit(habitId, data = {}) {
-        return this.request(`/habits/${habitId}/log`, {
-            method: 'POST',
+    // ─── Users ──────────────────────────────────────────────────────
+
+    async getProfile() {
+        return this.request('/users/profile');
+    }
+
+    async updateProfile(data) {
+        return this.request('/users/profile', {
+            method: 'PUT',
             body: JSON.stringify(data),
         });
-    }
-
-    async getHabitLogs(habitId, days = 30) {
-        return this.request(`/habits/${habitId}/logs?days=${days}`);
-    }
-
-    // Review endpoints
-    async generateReview() {
-        return this.request('/reviews/generate', {
-            method: 'POST',
-            body: JSON.stringify({}),
-        });
-    }
-
-    async getReviews(limit = 10) {
-        return this.request(`/reviews?limit=${limit}`);
-    }
-
-    async getCurrentReview() {
-        return this.request('/reviews/current');
     }
 }
 
