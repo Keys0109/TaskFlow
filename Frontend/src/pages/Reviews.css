@@ -1,0 +1,231 @@
+/**
+ * Reviews page styling
+ */
+
+.reviews-page {
+    min-height: 100vh;
+}
+
+.reviews-main {
+    padding: var(--spacing-xl) var(--spacing-lg);
+    max-width: 900px;
+}
+
+.back-link {
+    color: var(--text-secondary);
+    margin-right: var(--spacing-md);
+}
+
+.back-link:hover {
+    color: var(--text-primary);
+}
+
+/* Current Review */
+.current-review {
+    margin-bottom: var(--spacing-2xl);
+}
+
+.review-card {
+    padding: var(--spacing-xl);
+}
+
+.review-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--spacing-lg);
+    padding-bottom: var(--spacing-lg);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.review-week {
+    font-size: 1.125rem;
+    font-weight: 500;
+}
+
+.overall-rate {
+    font-size: 2.5rem;
+    font-weight: 700;
+}
+
+/* Stats Grid */
+.review-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--spacing-md);
+    margin-bottom: var(--spacing-xl);
+}
+
+.mini-stat {
+    text-align: center;
+    padding: var(--spacing-md);
+    background: var(--bg-glass);
+    border-radius: var(--radius-md);
+}
+
+.mini-stat-value {
+    display: block;
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.mini-stat-label {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+}
+
+/* AI Section */
+.ai-section {
+    background: var(--bg-glass);
+    border-radius: var(--radius-md);
+    padding: var(--spacing-lg);
+    margin-bottom: var(--spacing-lg);
+}
+
+.ai-section h4 {
+    margin-bottom: var(--spacing-md);
+}
+
+.ai-analysis {
+    color: var(--text-secondary);
+    line-height: 1.7;
+    margin-bottom: var(--spacing-lg);
+}
+
+.ai-suggestions {
+    border-top: 1px solid var(--border-color);
+    padding-top: var(--spacing-md);
+}
+
+.ai-suggestions h5 {
+    margin-bottom: var(--spacing-sm);
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+.ai-suggestions ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+.ai-suggestions li {
+    padding: var(--spacing-sm) 0;
+    padding-left: var(--spacing-lg);
+    position: relative;
+    color: var(--text-secondary);
+}
+
+.ai-suggestions li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--accent-primary);
+}
+
+/* Habits Breakdown */
+.habits-breakdown h4 {
+    margin-bottom: var(--spacing-md);
+}
+
+.habit-bars {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+}
+
+.habit-bar-item {
+    padding: var(--spacing-sm) 0;
+}
+
+.habit-bar-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: var(--spacing-xs);
+}
+
+.habit-bar-name {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+}
+
+.habit-bar-rate {
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.habit-bar-track {
+    height: 8px;
+    background: var(--bg-tertiary);
+    border-radius: var(--radius-full);
+    overflow: hidden;
+}
+
+.habit-bar-fill {
+    height: 100%;
+    border-radius: var(--radius-full);
+    transition: width var(--transition-slow);
+}
+
+/* Empty Review */
+.empty-review {
+    text-align: center;
+    padding: var(--spacing-2xl);
+}
+
+.empty-review .empty-icon {
+    font-size: 4rem;
+    margin-bottom: var(--spacing-md);
+}
+
+.empty-review h3 {
+    margin-bottom: var(--spacing-sm);
+}
+
+.empty-review p {
+    margin-bottom: var(--spacing-lg);
+}
+
+/* Past Reviews */
+.past-reviews h3 {
+    margin-bottom: var(--spacing-lg);
+}
+
+.past-reviews-grid {
+    display: grid;
+    gap: var(--spacing-md);
+}
+
+.past-review-card {
+    padding: var(--spacing-md);
+}
+
+.past-review-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: var(--spacing-sm);
+    font-size: 0.875rem;
+}
+
+.past-review-rate {
+    font-weight: 600;
+}
+
+.past-review-summary {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .review-stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .review-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--spacing-sm);
+    }
+}
