@@ -1,8 +1,5 @@
 /**
- * Authentication Context — manages user state across the app.
- *
- * Register flow: register → login (backend register doesn't return a token)
- * Login flow:    login → getMe
+ * Authentication Context for managing user state
  */
 import { createContext, useContext, useState, useEffect } from 'react';
 import api from '../services/api';
